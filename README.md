@@ -34,12 +34,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Production Build & Gmail Setup
+## Production Build & Cloudflare Pages Deploy
 
-To deliver `/contact/` enquiries directly to `garage1992official@gmail.com` via Gmail SMTP, copy `.env.example` to `.env.local` (or set in your hosting dashboard) and add a Google Account App Password for `GMAIL_APP_PASSWORD`. Without `GMAIL_APP_PASSWORD`, the form safely prepares a pre-filled email draft via `mailto:garage1992official@gmail.com`.
+This project exports as a pure static site (`output: "export"` into `out/`), so no Cloudflare Workers adapter is required.
+
+- **Build command:** `npm run build`
+- **Build output directory:** `out`
+
+Or deploy `out/` via Wrangler CLI:
 
 ```bash
 npx tsc --noEmit
 npm run build
-npm start
+npx wrangler pages deploy out --project-name=garage1992portfolio
 ```

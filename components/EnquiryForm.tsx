@@ -23,9 +23,13 @@ const enquirySchema = z.object({
 
 type EnquiryValues = z.infer<typeof enquirySchema>;
 
-type SubmitResult =
-  | { mode: "smtp"; recipient: string }
-  | { mode: "mailto-fallback"; recipient: string; mailtoUrl: string };
+type MailLinks = {
+  mailtoUrl: string;
+  gmailUrl: string;
+  outlookUrl: string;
+};
+
+const RECIPIENT = "garage1992official@gmail.com";
 
 const vehicleCategories = [
   "Pre-Owned Cars",
@@ -35,9 +39,32 @@ const vehicleCategories = [
   "General Enquiry",
 ];
 
+function buildMailLinks(values: EnquiryValues): MailLinks {
+  const subjectText = `Garage 1992 Enquiry: ${values.vehicleInterest} — ${values.fullName}`;
+  const bodyText = [
+    `Name: ${values.fullName}`,
+    `Phone: ${values.phone}`,
+    `Email: ${values.email}`,
+    `Vehicle Interest: ${values.vehicleInterest}`,
+    "",
+    values.message?.trim() ? `Message:\n${values.message.trim()}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const subject = encodeURIComponent(subjectText);
+  const body = encodeURIComponent(bodyText);
+
+  return {
+    mailtoUrl: `mailto:${RECIPIENT}?subject=${subject}&body=${body}`,
+    gmailUrl: `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(RECIPIENT)}&su=${subject}&body=${body}`,
+    outlookUrl: `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(RECIPIENT)}&subject=${subject}&body=${body}`,
+  };
+}
+
 /**
- * Enquiry form connected to POST /api/enquiry (Gmail SMTP when GMAIL_APP_PASSWORD
- * is configured, or pre-filled mailto:garage1992official@gmail.com fallback).
+ * Direct email-redirect enquiry form targeting garage1992official@gmail.com
+ * via default mail client (Outlook / Mail) with Gmail & Outlook web options.
  */
 export function EnquiryForm({
   variant = "contact",
@@ -46,8 +73,7 @@ export function EnquiryForm({
   variant?: "contact" | "stock";
   subject?: string;
 }) {
-  const [result, setResult] = useState<SubmitResult | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [mailLinks, setMailLinks] = useState<MailLinks | null>(null);
 
   const form = useForm<EnquiryValues>({
     resolver: zodResolver(enquirySchema),
@@ -62,68 +88,59 @@ export function EnquiryForm({
   });
 
   const errors = form.formState.errors;
-  const isSubmitting = form.formState.isSubmitting;
 
-  const onSubmit = async (values: EnquiryValues) => {
-    setServerError(null);
-    try {
-      const response = await fetch("/api/enquiry/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      const data = await response.json();
-
-      if (!response.ok || !data.ok) {
-        setServerError(data.error ?? "Unable to send enquiry. Please try again.");
-        return;
-      }
-
-      if (data.mode === "smtp") {
-        setResult({ mode: "smtp", recipient: data.recipient });
-      } else {
-        setResult({
-          mode: "mailto-fallback",
-          recipient: data.recipient,
-          mailtoUrl: data.mailtoUrl,
-        });
-      }
-    } catch {
-      setServerError("Network error while sending enquiry. Please call 9884600304.");
-    }
+  const onSubmit = (values: EnquiryValues) => {
+    const links = buildMailLinks(values);
+    setMailLinks(links);
+    window.location.href = links.mailtoUrl;
   };
 
-  if (result) {
+  if (mailLinks) {
     return (
-      <div className="form-panel" role="status" aria-live="polite">
-        <p className="label">
-          {result.mode === "smtp" ? "Enquiry Sent" : "Enquiry Prepared"}
+      <div className="form-panel form-panel-decorated" role="status" aria-live="polite">
+        <p className="label" style={{ color: "#c5a064" }}>
+          Ready to Send
         </p>
-        <h3 className="h2">
-          {result.mode === "smtp"
-            ? "Thank you — your enquiry has been sent."
-            : "Open your email client to complete sending."}
-        </h3>
+        <h3 className="h2">Opening your email app to send to Garage 1992.</h3>
         <p className="body">
-          {result.mode === "smtp"
-            ? `Your message has been delivered to ${result.recipient}. Khader Maideen M will review your enquiry and respond directly.`
-            : `Direct Gmail SMTP credentials (GMAIL_APP_PASSWORD) are not configured on this server yet. Click below to send your pre-filled enquiry directly to ${result.recipient}, or call 9884600304.`}
+          Your enquiry is pre-addressed to{" "}
+          <strong style={{ color: "var(--brand-bc5)", fontWeight: 500 }}>
+            {RECIPIENT}
+          </strong>
+          . If your mail app did not open automatically, choose an option below:
         </p>
         <div className="hero-actions">
-          {result.mode === "mailto-fallback" && (
-            <a className="btn" href={result.mailtoUrl}>
-              <span className="btn-label">Send via Email App</span>
-            </a>
-          )}
+          <a className="btn" href={mailLinks.mailtoUrl}>
+            <span className="btn-label">Open Mail / Outlook</span>
+          </a>
+          <a
+            className="btn-ghost"
+            href={mailLinks.gmailUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Send via Gmail Web
+          </a>
+          <a
+            className="btn-ghost"
+            href={mailLinks.outlookUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Send via Outlook Web
+          </a>
+        </div>
+        <div>
           <button
             type="button"
-            className="btn-ghost"
+            className="fine"
+            style={{ textDecoration: "underline", cursor: "pointer" }}
             onClick={() => {
               form.reset();
-              setResult(null);
+              setMailLinks(null);
             }}
           >
-            Send Another Enquiry
+            Start another enquiry
           </button>
         </div>
       </div>
@@ -143,7 +160,7 @@ export function EnquiryForm({
             Direct Vehicle Enquiry
           </p>
           <p className="fine" style={{ marginTop: "0.4rem" }}>
-            Garage 1992 · Est. 1992 · Personal Review
+            Garage 1992 · Est. 1992 · Sends via your email app
           </p>
         </div>
       </div>
@@ -230,23 +247,14 @@ export function EnquiryForm({
         />
       </div>
 
-      {serverError && <p className="error">{serverError}</p>}
-
       <div className="form-panel-foot">
-        <button
-          className="btn"
-          type="submit"
-          disabled={isSubmitting}
-          aria-label="Submit Enquiry"
-        >
+        <button className="btn" type="submit" aria-label="Send Email">
           <span className="btn-label">
-            {(isSubmitting ? "Sending..." : "Submit Enquiry")
-              .split("")
-              .map((char, i) => (
-                <span className="ch" style={{ transitionDelay: `${i * 0.02}s` }} key={i}>
-                  {char === " " ? "\u00a0" : char}
-                </span>
-              ))}
+            {"Send Email".split("").map((char, i) => (
+              <span className="ch" style={{ transitionDelay: `${i * 0.02}s` }} key={i}>
+                {char === " " ? "\u00a0" : char}
+              </span>
+            ))}
           </span>
         </button>
       </div>
