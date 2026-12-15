@@ -3209,15 +3209,47 @@ h1.display,
 }
 
 .header-brands {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.4rem;
+  width: 100%;
+}
+
+@media (max-width: 959px) {
+  .site-header {
+    height: auto;
+    min-height: var(--header-size);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding-block: 1.2rem 0.9rem;
+    row-gap: 1.1rem;
+  }
+
+  .site-header .logo {
+    top: 1.2rem;
+  }
+
+  .header-left {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+
+  .hero-portfolio {
+    padding-top: calc(var(--header-size) + 4.4rem);
+  }
 }
 
 @media (min-width: 960px) {
   .header-brands {
-    display: flex;
-    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
     gap: 1.5rem;
     max-width: calc(50vw - 14rem);
+    width: auto;
     overflow: hidden;
   }
 }
@@ -3237,11 +3269,18 @@ h1.display,
 }
 
 .header-brand-chip img {
-  height: 1.55rem;
+  height: 1.3rem;
   width: auto;
-  max-width: 5.2rem;
+  max-width: 3.6rem;
   object-fit: contain;
   filter: grayscale(1) brightness(1.65);
+}
+
+@media (min-width: 960px) {
+  .header-brand-chip img {
+    height: 1.55rem;
+    max-width: 5.2rem;
+  }
 }
 
 .feature-brands-spotlight {
