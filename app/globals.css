@@ -2169,13 +2169,13 @@ h1.display,
   position: relative;
   z-index: 1;
   overflow: clip;
-  height: 100dvh;
-  min-height: 62rem;
+  height: 100svh;
+  min-height: 58rem;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-top: 0;
-  padding-bottom: clamp(5rem, 9dvh, 9.6rem);
+  padding-bottom: clamp(5rem, 9svh, 9.6rem);
   scroll-snap-align: start;
 }
 
@@ -2220,15 +2220,13 @@ h1.display,
   position: relative;
   z-index: 1;
   overflow: clip;
-  height: 100dvh;
-  min-height: 60rem;
+  height: 100svh;
+  min-height: 58rem;
   display: flex;
   align-items: center;
   justify-content: center;
   padding-block: 0;
   contain: layout style;
-  content-visibility: auto;
-  contain-intrinsic-size: 100dvh;
 }
 
 .forge-brand-list {

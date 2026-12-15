@@ -271,9 +271,15 @@ export function ForgeBrandCanvas({
     };
 
     const resize = () => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      // Ignore small mobile browser URL-bar height shifts mid-scroll to avoid canvas flicker
+      if (width > 0 && nextW === width && Math.abs(nextH - height) < 110) {
+        return;
+      }
       dpr = 1;
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = nextW;
+      height = nextH;
       canvas.width = width;
       canvas.height = height;
       canvas.style.width = `${width}px`;
