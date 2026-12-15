@@ -3699,3 +3699,168 @@ h1.display,
     width: 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Garage 1992 Opening Intro Curtain
+   -------------------------------------------------------------------------- */
+
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--edge);
+  background: #050506;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.site-intro[data-phase="exiting"] {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+
+.site-intro-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    55% 45% at 50% 48%,
+    rgba(197, 160, 100, 0.1) 0%,
+    rgba(65, 3, 6, 0.08) 45%,
+    transparent 100%
+  );
+  opacity: 0;
+  animation: intro-fade 0.9s ease forwards;
+}
+
+.site-intro-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.4rem;
+  max-width: 100%;
+}
+
+.site-intro-eyebrow {
+  font-size: clamp(0.85rem, 1vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: #c5a064;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: intro-rise-fade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+.site-intro-title-mask {
+  overflow: hidden;
+  padding-block: 0.2rem;
+}
+
+.site-intro-title {
+  display: block;
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(4.2rem, 11vw, 11.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--brand-bc5);
+  transform: translateY(105%);
+  animation: intro-title-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+.site-intro-rule {
+  display: block;
+  width: min(26rem, 62vw);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(197, 160, 100, 0.78) 50%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+  animation: intro-rule-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+}
+
+.site-intro-est {
+  font-style: normal;
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: clamp(1.1rem, 1.6vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--brand-bc5) 86%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: intro-rise-fade 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+
+.site-intro-motto {
+  margin-top: 0.4rem;
+  font-size: clamp(0.82rem, 0.95vw, 0.98rem);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--brand-bc5) 54%, transparent);
+  opacity: 0;
+  animation: intro-fade 0.42s ease 0.32s forwards;
+}
+
+.site-intro-skip {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(2rem, 4vh, 3.6rem);
+  padding: 0.7rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--brand-bc5) 20%, transparent);
+  font-size: 0.9rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--brand-bc5) 65%, transparent);
+  cursor: pointer;
+  opacity: 0;
+  animation: intro-fade 0.5s ease 0.45s forwards;
+  transition: color var(--time-m) ease, border-color var(--time-m) ease;
+}
+
+.site-intro-skip:hover {
+  color: var(--brand-bc5);
+  border-color: #c5a064;
+}
+
+@keyframes intro-title-in {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-rule-in {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-rise-fade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-intro {
+    display: none;
+  }
+}
