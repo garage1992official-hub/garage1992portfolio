@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" fill="none">
+  <title>GARAGE EST 1992</title>
+  <rect width="640" height="220" fill="#0C0C0C" />
+  <text
+    x="328"
+    y="116"
+    text-anchor="middle"
+    fill="#F2F1ED"
+    font-family="'Instrument Serif', Georgia, 'Times New Roman', serif"
+    font-size="76"
+    font-weight="400"
+    letter-spacing="28"
+  >GARAGE</text>
+  <text
+    x="324"
+    y="154"
+    text-anchor="middle"
+    fill="#F2F1ED"
+    fill-opacity="0.78"
+    font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+    font-size="18"
+    font-weight="500"
+    letter-spacing="8"
+  >EST 1992</text>
+</svg>
