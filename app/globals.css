@@ -3557,3 +3557,83 @@ h1.display,
   border-bottom: 1px solid color-mix(in srgb, var(--brand-bc5) 16%, transparent);
   padding-bottom: 0.2rem;
 }
+
+.contact-enquiry-layout {
+  display: grid;
+  gap: var(--gap-xl);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .contact-enquiry-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--gap-huge);
+  }
+}
+
+.contact-enquiry-media {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-bc5) 12%, transparent);
+}
+
+.form-panel-decorated {
+  padding: clamp(2rem, 3.6vw, 4rem);
+  background: linear-gradient(160deg, rgba(20, 21, 24, 0.94) 0%, rgba(10, 10, 12, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--brand-bc5) 14%, transparent);
+  border-top: 2px solid #c5a064;
+  gap: 2.2rem;
+}
+
+.form-panel-head {
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-bc5) 10%, transparent);
+}
+
+.form-row-2 {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 640px) {
+  .form-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2rem;
+  }
+}
+
+.form-panel-decorated .field input,
+.form-panel-decorated .field select,
+.form-panel-decorated .field textarea {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid color-mix(in srgb, var(--brand-bc5) 14%, transparent);
+  padding: 1.2rem 1.4rem;
+}
+
+.form-panel-decorated .field select {
+  background-position: right 1.2rem center;
+  padding-right: 3.6rem;
+}
+
+.form-panel-decorated .field input:focus,
+.form-panel-decorated .field select:focus,
+.form-panel-decorated .field textarea:focus {
+  border-color: #c5a064;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.form-panel-decorated .field[data-invalid="true"] input,
+.form-panel-decorated .field[data-invalid="true"] select,
+.form-panel-decorated .field[data-invalid="true"] textarea {
+  border-color: #cc4b37;
+}
+
+.form-panel-foot {
+  padding-top: 0.6rem;
+}
+
+@media (max-width: 639px) {
+  .form-panel-decorated .btn {
+    width: 100%;
+  }
+}

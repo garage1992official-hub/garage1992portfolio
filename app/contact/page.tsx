@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, MessageSquare, Phone, Share2, User } from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 import { ButtonLink } from "@/components/ButtonLink";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Marquee } from "@/components/Marquee";
@@ -65,7 +65,7 @@ export default function ContactPage() {
             </Reveal>
           </div>
 
-          {/* Direct Contact Directory */}
+          {/* Direct Contact Directory (Name, Phone, Email) */}
           <div className="contact-prep-grid" aria-label="Business contact information">
             <div className="info-item">
               <p className="label">
@@ -81,29 +81,10 @@ export default function ContactPage() {
                 <Phone size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
                 {businessDetails.phone.label}
               </p>
-              {businessDetails.phone.href ? (
-                <a className="info-value" href={businessDetails.phone.href}>
-                  {businessDetails.phone.value}
-                </a>
-              ) : (
-                <p className="info-value">{businessDetails.phone.value}</p>
-              )}
-              <p className="fine">{businessDetails.phone.note}</p>
-            </div>
-
-            <div className="info-item">
-              <p className="label">
-                <MessageSquare size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
-                {businessDetails.whatsapp.label}
-              </p>
-              {businessDetails.whatsapp.href ? (
-                <a className="info-value" href={businessDetails.whatsapp.href} target="_blank" rel="noreferrer">
-                  {businessDetails.whatsapp.value}
-                </a>
-              ) : (
-                <p className="info-value">{businessDetails.whatsapp.value}</p>
-              )}
-              <p className="fine">{businessDetails.whatsapp.note}</p>
+              <a className="info-value" href={businessDetails.phone.href}>
+                {businessDetails.phone.value}
+              </a>
+              <p className="fine">Call or WhatsApp directly</p>
             </div>
 
             <div className="info-item">
@@ -111,74 +92,11 @@ export default function ContactPage() {
                 <Mail size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
                 {businessDetails.email.label}
               </p>
-              {businessDetails.email.href ? (
-                <a className="info-value" href={businessDetails.email.href}>
-                  {businessDetails.email.value}
-                </a>
-              ) : (
-                <p className="info-value">{businessDetails.email.value}</p>
-              )}
+              <a className="info-value" href={businessDetails.email.href}>
+                {businessDetails.email.value}
+              </a>
               <p className="fine">{businessDetails.email.note}</p>
             </div>
-
-            <div className="info-item">
-              <p className="label">
-                <MapPin size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
-                {businessDetails.address.label}
-              </p>
-              <p className="info-value">{businessDetails.address.value}</p>
-              <p className="fine">{businessDetails.address.note}</p>
-            </div>
-
-            <div className="info-item">
-              <p className="label">
-                <Clock size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
-                {businessDetails.hours.label}
-              </p>
-              <p className="info-value">{businessDetails.hours.value}</p>
-              <p className="fine">{businessDetails.hours.note}</p>
-            </div>
-
-            <div className="info-item">
-              <p className="label">
-                <Share2 size={13} strokeWidth={1.5} aria-hidden="true" style={{ marginRight: "0.6rem" }} />
-                Social Media Profiles
-              </p>
-              <div className="social-prep-list">
-                {businessDetails.social.map((profile) =>
-                  profile.href ? (
-                    <a
-                      key={profile.label}
-                      className="social-prep-item"
-                      href={profile.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {profile.label}
-                    </a>
-                  ) : (
-                    <span key={profile.label} className="social-prep-item">
-                      {profile.label}: Pending
-                    </span>
-                  ),
-                )}
-              </div>
-              <p className="fine">Official social links ready to connect upon confirmation</p>
-            </div>
-          </div>
-
-          <div className="map-slot" aria-label={businessDetails.maps.label}>
-            <p className="label">{businessDetails.maps.label}</p>
-            {businessDetails.maps.embedUrl ? (
-              <iframe
-                src={businessDetails.maps.embedUrl}
-                title="Showroom Google Maps location"
-                loading="lazy"
-                style={{ width: "100%", height: "32rem", border: 0 }}
-              />
-            ) : (
-              <p className="body">{businessDetails.maps.value}</p>
-            )}
           </div>
         </div>
       </header>
@@ -189,30 +107,27 @@ export default function ContactPage() {
 
       <section className="section grid" id="enquiry">
         <div style={{ gridColumn: "1 / -1" }}>
-          <div className="form-section" style={{ padding: 0 }}>
-            <div>
+          <div className="contact-enquiry-layout">
+            <div className="contact-enquiry-intro">
               <p className="label">Enquiry Form</p>
               <h2 className="h2 mt-sm">Start a Conversation</h2>
               <p className="lead mt-m">
                 Share your contact information and the category or vehicle you are exploring.
               </p>
-              <p className="fine mt-m">
+              <p className="fine mt-s">
                 Enquiries are directed to {businessDetails.email.value} for personal review
                 by {businessDetails.founderName}.
               </p>
+              <div className="contact-enquiry-media mt-l">
+                <Media
+                  src={contactPageContent.visual.src}
+                  alt={contactPageContent.visual.alt}
+                  label="Showroom consultation bay"
+                  ratio="4 / 3"
+                />
+              </div>
             </div>
 
-            <div className="form-aside">
-              <Media
-                src={contactPageContent.visual.src}
-                alt={contactPageContent.visual.alt}
-                label="Showroom consultation bay"
-                ratio="4 / 5"
-              />
-            </div>
-          </div>
-
-          <div className="mt-xl">
             <EnquiryForm variant="contact" />
           </div>
         </div>

@@ -132,75 +132,90 @@ export function EnquiryForm({
 
   return (
     <form
-      className="form-panel"
+      className="form-panel form-panel-decorated"
       onSubmit={form.handleSubmit(onSubmit)}
       data-variant={variant}
       noValidate
     >
-      <div className="field" data-invalid={errors.fullName ? "true" : undefined}>
-        <label className="label" htmlFor="fullName">
-          Name
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          autoComplete="name"
-          placeholder="Your full name"
-          {...form.register("fullName")}
-          aria-invalid={Boolean(errors.fullName)}
-        />
-        {errors.fullName && <p className="error">{errors.fullName.message}</p>}
+      <div className="form-panel-head">
+        <div>
+          <p className="label" style={{ color: "#c5a064" }}>
+            Direct Vehicle Enquiry
+          </p>
+          <p className="fine" style={{ marginTop: "0.4rem" }}>
+            Garage 1992 · Est. 1992 · Personal Review
+          </p>
+        </div>
       </div>
 
-      <div className="field" data-invalid={errors.phone ? "true" : undefined}>
-        <label className="label" htmlFor="phone">
-          Phone Number
-        </label>
-        <input
-          id="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder="Your contact phone number"
-          {...form.register("phone")}
-          aria-invalid={Boolean(errors.phone)}
-        />
-        {errors.phone && <p className="error">{errors.phone.message}</p>}
+      <div className="form-row-2">
+        <div className="field" data-invalid={errors.fullName ? "true" : undefined}>
+          <label className="label" htmlFor="fullName">
+            Name
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            autoComplete="name"
+            placeholder="Your full name"
+            {...form.register("fullName")}
+            aria-invalid={Boolean(errors.fullName)}
+          />
+          {errors.fullName && <p className="error">{errors.fullName.message}</p>}
+        </div>
+
+        <div className="field" data-invalid={errors.phone ? "true" : undefined}>
+          <label className="label" htmlFor="phone">
+            Phone Number
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="Your contact phone number"
+            {...form.register("phone")}
+            aria-invalid={Boolean(errors.phone)}
+          />
+          {errors.phone && <p className="error">{errors.phone.message}</p>}
+        </div>
       </div>
 
-      <div className="field" data-invalid={errors.email ? "true" : undefined}>
-        <label className="label" htmlFor="email">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          {...form.register("email")}
-          aria-invalid={Boolean(errors.email)}
-        />
-        {errors.email && <p className="error">{errors.email.message}</p>}
-      </div>
+      <div className="form-row-2">
+        <div className="field" data-invalid={errors.email ? "true" : undefined}>
+          <label className="label" htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...form.register("email")}
+            aria-invalid={Boolean(errors.email)}
+          />
+          {errors.email && <p className="error">{errors.email.message}</p>}
+        </div>
 
-      <div className="field" data-invalid={errors.vehicleInterest ? "true" : undefined}>
-        <label className="label" htmlFor="vehicleInterest">
-          Vehicle Interest
-        </label>
-        <select
-          id="vehicleInterest"
-          {...form.register("vehicleInterest")}
-          aria-invalid={Boolean(errors.vehicleInterest)}
-        >
-          <option value="">Choose a vehicle category or interest</option>
-          {vehicleCategories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
-        {errors.vehicleInterest && (
-          <p className="error">{errors.vehicleInterest.message}</p>
-        )}
+        <div className="field" data-invalid={errors.vehicleInterest ? "true" : undefined}>
+          <label className="label" htmlFor="vehicleInterest">
+            Vehicle Interest
+          </label>
+          <select
+            id="vehicleInterest"
+            {...form.register("vehicleInterest")}
+            aria-invalid={Boolean(errors.vehicleInterest)}
+          >
+            <option value="">Choose a vehicle category</option>
+            {vehicleCategories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          {errors.vehicleInterest && (
+            <p className="error">{errors.vehicleInterest.message}</p>
+          )}
+        </div>
       </div>
 
       <div className="field">
@@ -217,7 +232,7 @@ export function EnquiryForm({
 
       {serverError && <p className="error">{serverError}</p>}
 
-      <div>
+      <div className="form-panel-foot">
         <button
           className="btn"
           type="submit"
