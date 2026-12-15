@@ -34,7 +34,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Production Build
+## Production Build & Gmail Setup
+
+To deliver `/contact/` enquiries directly to `garage1992official@gmail.com` via Gmail SMTP, copy `.env.example` to `.env.local` (or set in your hosting dashboard) and add a Google Account App Password for `GMAIL_APP_PASSWORD`. Without `GMAIL_APP_PASSWORD`, the form safely prepares a pre-filled email draft via `mailto:garage1992official@gmail.com`.
 
 ```bash
 npx tsc --noEmit

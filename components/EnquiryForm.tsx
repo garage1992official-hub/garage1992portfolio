@@ -23,6 +23,10 @@ const enquirySchema = z.object({
 
 type EnquiryValues = z.infer<typeof enquirySchema>;
 
+type SubmitResult =
+  | { mode: "smtp"; recipient: string }
+  | { mode: "mailto-fallback"; recipient: string; mailtoUrl: string };
+
 const vehicleCategories = [
   "Pre-Owned Cars",
   "Premium Automobiles",
@@ -32,9 +36,8 @@ const vehicleCategories = [
 ];
 
 /**
- * Prepared enquiry form (Name, Phone number, Email, Vehicle interest, Message).
- * Client-side validation runs in browser; live submission endpoint will be
- * connected once confirmed business contact routing is supplied.
+ * Enquiry form connected to POST /api/enquiry (Gmail SMTP when GMAIL_APP_PASSWORD
+ * is configured, or pre-filled mailto:garage1992official@gmail.com fallback).
  */
 export function EnquiryForm({
   variant = "contact",
@@ -43,7 +46,8 @@ export function EnquiryForm({
   variant?: "contact" | "stock";
   subject?: string;
 }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<EnquiryValues>({
     resolver: zodResolver(enquirySchema),
@@ -58,31 +62,68 @@ export function EnquiryForm({
   });
 
   const errors = form.formState.errors;
+  const isSubmitting = form.formState.isSubmitting;
 
-  const onSubmit = () => {
-    setSubmitted(true);
+  const onSubmit = async (values: EnquiryValues) => {
+    setServerError(null);
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        setServerError(data.error ?? "Unable to send enquiry. Please try again.");
+        return;
+      }
+
+      if (data.mode === "smtp") {
+        setResult({ mode: "smtp", recipient: data.recipient });
+      } else {
+        setResult({
+          mode: "mailto-fallback",
+          recipient: data.recipient,
+          mailtoUrl: data.mailtoUrl,
+        });
+      }
+    } catch {
+      setServerError("Network error while sending enquiry. Please call 9884600304.");
+    }
   };
 
-  if (submitted) {
+  if (result) {
     return (
       <div className="form-panel" role="status" aria-live="polite">
-        <p className="label">Enquiry Validated (Preview Mode)</p>
-        <h3 className="h2">Your enquiry fields passed validation.</h3>
-        <p className="body">
-          Direct form submission has not been connected to an external inbox yet—this
-          portfolio form currently validates locally in your browser until confirmed
-          business contact endpoints are supplied.
+        <p className="label">
+          {result.mode === "smtp" ? "Enquiry Sent" : "Enquiry Prepared"}
         </p>
-        <div>
+        <h3 className="h2">
+          {result.mode === "smtp"
+            ? "Thank you — your enquiry has been sent."
+            : "Open your email client to complete sending."}
+        </h3>
+        <p className="body">
+          {result.mode === "smtp"
+            ? `Your message has been delivered to ${result.recipient}. Khader Maideen M will review your enquiry and respond directly.`
+            : `Direct Gmail SMTP credentials (GMAIL_APP_PASSWORD) are not configured on this server yet. Click below to send your pre-filled enquiry directly to ${result.recipient}, or call 9884600304.`}
+        </p>
+        <div className="hero-actions">
+          {result.mode === "mailto-fallback" && (
+            <a className="btn" href={result.mailtoUrl}>
+              <span className="btn-label">Send via Email App</span>
+            </a>
+          )}
           <button
             type="button"
-            className="btn"
+            className="btn-ghost"
             onClick={() => {
               form.reset();
-              setSubmitted(false);
+              setResult(null);
             }}
           >
-            <span className="btn-label">Reset Form</span>
+            Send Another Enquiry
           </button>
         </div>
       </div>
@@ -174,14 +215,23 @@ export function EnquiryForm({
         />
       </div>
 
+      {serverError && <p className="error">{serverError}</p>}
+
       <div>
-        <button className="btn" type="submit" aria-label="Submit Enquiry">
+        <button
+          className="btn"
+          type="submit"
+          disabled={isSubmitting}
+          aria-label="Submit Enquiry"
+        >
           <span className="btn-label">
-            {"Submit Enquiry".split("").map((char, i) => (
-              <span className="ch" style={{ transitionDelay: `${i * 0.02}s` }} key={i}>
-                {char === " " ? "\u00a0" : char}
-              </span>
-            ))}
+            {(isSubmitting ? "Sending..." : "Submit Enquiry")
+              .split("")
+              .map((char, i) => (
+                <span className="ch" style={{ transitionDelay: `${i * 0.02}s` }} key={i}>
+                  {char === " " ? "\u00a0" : char}
+                </span>
+              ))}
           </span>
         </button>
       </div>

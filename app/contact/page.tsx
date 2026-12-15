@@ -6,7 +6,7 @@ import { Marquee } from "@/components/Marquee";
 import { Media } from "@/components/Media";
 import { Reveal } from "@/components/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
-import { businessDetails, contactPageContent } from "@/lib/content";
+import { aboutContent, businessDetails, contactPageContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contact | Get in Touch With Us | Garage 1992",
@@ -35,6 +35,35 @@ export default function ContactPage() {
               <ButtonLink href="#enquiry">Send an Enquiry</ButtonLink>
             </div>
           </Reveal>
+
+          {/* Founder Overview at Top of Contact */}
+          <div
+            className="legacy-layout mt-xl"
+            style={{
+              paddingTop: "var(--gap-l)",
+              borderTop: "1px solid color-mix(in srgb, var(--brand-bc5) 14%, transparent)",
+            }}
+          >
+            <Reveal>
+              <div>
+                <p className="label">{aboutContent.founder.eyebrow}</p>
+                <h2 className="h2 mt-sm">{aboutContent.founder.name}</h2>
+                <p className="h3 mt-m" style={{ color: "#c5a064" }}>
+                  {aboutContent.founder.headline}
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <div className="legacy-copy">
+                {aboutContent.founder.paragraphs.map((text) => (
+                  <p className="lead" key={text}>
+                    {text}
+                  </p>
+                ))}
+              </div>
+            </Reveal>
+          </div>
 
           {/* Direct Contact Directory */}
           <div className="contact-prep-grid" aria-label="Business contact information">
@@ -168,8 +197,8 @@ export default function ContactPage() {
                 Share your contact information and the category or vehicle you are exploring.
               </p>
               <p className="fine mt-m">
-                Form submission routing will be connected once confirmed business contact
-                endpoints are supplied; fields currently validate locally in the browser.
+                Enquiries are directed to {businessDetails.email.value} for personal review
+                by {businessDetails.founderName}.
               </p>
             </div>
 
