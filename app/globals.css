@@ -2554,6 +2554,30 @@ h1.display,
   --play-state: running;
 }
 
+@media (max-width: 699px) {
+  .forge-fixed-stage {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  .forge-split-heading .forge-line {
+    transition: opacity 0.38s ease, --fill-pos 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+  }
+
+  .forge-char {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .forge-cta > i {
+    animation: none;
+    opacity: 0.45;
+  }
+
+  .forge-badge::after {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .forge-badge::after,
   .forge-cta > i {

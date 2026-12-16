@@ -152,7 +152,7 @@ export function BuildsShowcase({ brands }: { brands: ManufacturerBrand[] }) {
           }
         }
       },
-      { threshold: [0.12, 0.35, 0.6] },
+      { threshold: [0.02, 0.35], rootMargin: "14% 0px 14% 0px" },
     );
 
     for (const k of keys) {

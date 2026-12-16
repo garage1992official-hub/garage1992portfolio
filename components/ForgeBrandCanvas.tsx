@@ -45,18 +45,19 @@ function smoothstep(edge0: number, edge1: number, x: number) {
 function buildMetallicAssets(
   img: HTMLImageElement,
   brand: ManufacturerBrand,
+  compact = false,
 ): { plate: HTMLCanvasElement; reflection: HTMLCanvasElement } {
   const w = Math.max(1, img.naturalWidth || 300);
   const h = Math.max(1, img.naturalHeight || 150);
 
-  const maxW = 960;
-  const maxH = 480;
+  const maxW = compact ? 520 : 960;
+  const maxH = compact ? 260 : 480;
   const scale = Math.min(maxW / w, maxH / h);
   const drawW = Math.round(w * scale);
   const drawH = Math.round(h * scale);
 
-  const padX = 64;
-  const padY = 48;
+  const padX = compact ? 32 : 64;
+  const padY = compact ? 24 : 48;
   const plate = document.createElement("canvas");
   plate.width = drawW + padX * 2;
   plate.height = drawH + padY * 2;
@@ -209,6 +210,7 @@ export function ForgeBrandCanvas({
   visibleBrandsRef.current = visibleBrands;
 
   useEffect(() => {
+    const compact = window.innerWidth < 700;
     for (const brand of allBrands) {
       const existing = assetCacheRef.current.get(brand.slug);
       if (existing?.plate) continue;
@@ -219,7 +221,7 @@ export function ForgeBrandCanvas({
 
       const finalize = () => {
         if (img.naturalWidth > 0 && !entry.plate) {
-          const built = buildMetallicAssets(img, brand);
+          const built = buildMetallicAssets(img, brand, compact);
           entry.plate = built.plate;
           entry.reflection = built.reflection;
         }
@@ -246,6 +248,7 @@ export function ForgeBrandCanvas({
 
     // Pre-baked offscreen sprites so zero gradient allocations happen inside rAF
     const scrimCanvas = document.createElement("canvas");
+    const beamSprite = document.createElement("canvas");
     const spotSprite = document.createElement("canvas");
     spotSprite.width = 256;
     spotSprite.height = 256;
@@ -300,6 +303,37 @@ export function ForgeBrandCanvas({
         botScrim.addColorStop(1, "rgba(0, 0, 0, 0.5)");
         scCtx.fillStyle = botScrim;
         scCtx.fillRect(0, height * 0.68, width, height * 0.32);
+      }
+
+      // Pre-bake horizontal anamorphic transition beam once on resize
+      beamSprite.width = width;
+      beamSprite.height = 300;
+      const bCtx = beamSprite.getContext("2d");
+      if (bCtx) {
+        const bloomH = 150;
+        const vGrad = bCtx.createLinearGradient(0, 0, 0, bloomH * 2);
+        vGrad.addColorStop(0, "rgba(255,255,255,0)");
+        vGrad.addColorStop(0.42, "rgba(210, 225, 245, 0.14)");
+        vGrad.addColorStop(0.5, "rgba(255, 252, 245, 0.42)");
+        vGrad.addColorStop(0.58, "rgba(210, 225, 245, 0.14)");
+        vGrad.addColorStop(1, "rgba(255,255,255,0)");
+        bCtx.fillStyle = vGrad;
+        bCtx.fillRect(0, 0, width, bloomH * 2);
+
+        const coreGrad = bCtx.createRadialGradient(
+          width * 0.5,
+          bloomH,
+          2,
+          width * 0.5,
+          bloomH,
+          width * 0.55,
+        );
+        coreGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        coreGrad.addColorStop(0.28, "rgba(242, 241, 237, 0.65)");
+        coreGrad.addColorStop(0.68, "rgba(197, 160, 100, 0.22)");
+        coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        bCtx.fillStyle = coreGrad;
+        bCtx.fillRect(0, bloomH - 2, width, 4);
       }
 
       measureSections();
@@ -480,33 +514,8 @@ export function ForgeBrandCanvas({
       if (intensity <= 0.01) return;
       g.save();
       g.globalCompositeOperation = "screen";
-
-      const bloomH = 150;
-      const vGrad = g.createLinearGradient(0, seamY - bloomH, 0, seamY + bloomH);
-      vGrad.addColorStop(0, "rgba(255,255,255,0)");
-      vGrad.addColorStop(0.42, `rgba(210, 225, 245, ${0.14 * intensity})`);
-      vGrad.addColorStop(0.5, `rgba(255, 252, 245, ${0.42 * intensity})`);
-      vGrad.addColorStop(0.58, `rgba(210, 225, 245, ${0.14 * intensity})`);
-      vGrad.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = vGrad;
-      g.fillRect(0, seamY - bloomH, width, bloomH * 2);
-
-      const coreGrad = g.createRadialGradient(
-        width * 0.5,
-        seamY,
-        2,
-        width * 0.5,
-        seamY,
-        width * 0.55,
-      );
-      coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * intensity})`);
-      coreGrad.addColorStop(0.28, `rgba(242, 241, 237, ${0.65 * intensity})`);
-      coreGrad.addColorStop(0.68, `rgba(197, 160, 100, ${0.22 * intensity})`);
-      coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-      g.fillStyle = coreGrad;
-      g.fillRect(0, seamY - 2, width, 4);
-
+      g.globalAlpha = intensity;
+      g.drawImage(beamSprite, 0, seamY - 150);
       g.restore();
     };
 
