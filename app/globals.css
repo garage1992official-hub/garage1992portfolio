@@ -2554,18 +2554,22 @@ h1.display,
   --play-state: running;
 }
 
-@media (max-width: 699px) {
+@media (max-width: 1023px), (pointer: coarse) {
   .forge-fixed-stage {
     transform: translateZ(0);
     will-change: transform;
   }
 
   .forge-split-heading .forge-line {
-    transition: opacity 0.38s ease, --fill-pos 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .forge-char {
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--brand-bc5);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .forge-cta > i {

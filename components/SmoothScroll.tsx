@@ -13,6 +13,8 @@ declare global {
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Let phones & tablets use native OS 60/120Hz touch inertia with zero competing rAF loop
+    if (window.innerWidth < 1024 || window.matchMedia("(pointer: coarse)").matches) return;
 
     const prevScrollBehavior = document.documentElement.style.scrollBehavior;
     // Prevent native CSS smooth-scroll from fighting Lenis per-frame scroll updates

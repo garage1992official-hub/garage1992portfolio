@@ -210,7 +210,7 @@ export function ForgeBrandCanvas({
   visibleBrandsRef.current = visibleBrands;
 
   useEffect(() => {
-    const compact = window.innerWidth < 700;
+    const compact = window.innerWidth < 1024 || window.matchMedia("(pointer: coarse)").matches;
     for (const brand of allBrands) {
       const existing = assetCacheRef.current.get(brand.slug);
       if (existing?.plate) continue;
@@ -240,6 +240,8 @@ export function ForgeBrandCanvas({
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isLiteDevice =
+      window.innerWidth < 1024 || window.matchMedia("(pointer: coarse)").matches;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -545,6 +547,16 @@ export function ForgeBrandCanvas({
 
       if (t <= 0.015 || idxA === idxB) {
         drawScene(ctx, idxA, 1, 0, 1);
+      } else if (isLiteDevice) {
+        // Zero clip-path tessellation on touch/tablet GPUs: fast alpha + vertical parallax + beam sweep
+        const ease = smoothstep(0.02, 0.98, t);
+        const seamY = height * (1 - ease);
+
+        drawScene(ctx, idxA, 1 + ease * 0.06, -ease * 42, 1 - ease);
+        drawScene(ctx, idxB, 0.95 + ease * 0.05, (1 - ease) * 42, ease);
+
+        const beamIntensity = reduced ? 0 : Math.sin(ease * Math.PI) * 0.85;
+        drawAnamorphicBeam(ctx, seamY, beamIntensity);
       } else {
         const ease = smoothstep(0.02, 0.98, t);
         const seamY = height * (1 - ease);
